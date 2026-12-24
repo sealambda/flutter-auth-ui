@@ -16,7 +16,7 @@ jobs:
     strategy:
       matrix:
         os: [ ubuntu-latest ]
-        flutter-version: [ '3.x' ]
+        flutter-version: [ '3.50.4' ]
 
     runs-on: ${{ matrix.os }}
 
@@ -24,10 +24,20 @@ jobs:
       - name: Checks-out repo
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
-        with:
-          flutter-version: ${{ matrix.flutter-version }}
-          channel: 'stable'
+      # subosito/flutter-action calls actions/cache by tag, which the
+      # organization's SHA-pinning rule blocks. The checksum is the archive's
+      # sha256 in https://docs.flutter.dev/install/archive; update it with the version.
+      - name: Install Flutter
+        env:
+          FLUTTER_VERSION: ${{ matrix.flutter-version }}
+          FLUTTER_SHA256: 42e2c5ae1fb14b1653570b17d5f7b30d11cc3fb412d03e695ef8150bb8abf468
+        run: |
+          archive="$RUNNER_TEMP/flutter.tar.xz"
+          curl -fsSL --retry 3 -o "$archive" \
+            "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+          echo "$FLUTTER_SHA256  $archive" | sha256sum --check
+          tar -xf "$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
 
       - name: Install dependencies
         run: flutter pub get
