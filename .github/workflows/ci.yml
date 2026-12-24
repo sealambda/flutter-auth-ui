@@ -16,9 +16,10 @@ jobs:
     strategy:
       matrix:
         os: [ ubuntu-latest ]
-        # The last release before 3.47 deprecated package:flutter/material.dart,
-        # which the analyzer step rejects.
-        flutter-version: [ '3.44.9' ]
+        # The last release that this package supports: 3.44 made IconData final,
+        # which breaks font_awesome_flutter 10, and 3.47 deprecated
+        # package:flutter/material.dart, which the analyzer step rejects.
+        flutter-version: [ '3.41.9' ]
 
     runs-on: ${{ matrix.os }}
 
@@ -32,7 +33,7 @@ jobs:
       - name: Install Flutter
         env:
           FLUTTER_VERSION: ${{ matrix.flutter-version }}
-          FLUTTER_SHA256: a9120fa4a01048bdef438ddc3a2d4b7389662ea98a95db86eeaf10382bc4efcb
+          FLUTTER_SHA256: cf2631dde02570733921a530f47a96abe896b5e334682d2743c29530ea88bb2e
         run: |
           archive="$RUNNER_TEMP/flutter.tar.xz"
           curl -fsSL --retry 3 -o "$archive" \
